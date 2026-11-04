@@ -1,5 +1,5 @@
 
-import { generateText } from "ai";
+import { generateText } from "ai"; //vercel sdk
 import { google } from "@ai-sdk/google";
 import { db } from "@/firebase/admin";
 
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
 
   try {
     const { text: questionsText } = await generateText({
-      model: google("gemini-3.5-flash-lite"),
+      model: google("gemini-3.5-flash"),
       prompt: `Prepare ${questionCount} questions for a job interview.
         The job role is ${role}.
         The job experience level is ${level}.
