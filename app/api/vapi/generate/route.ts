@@ -1,6 +1,6 @@
-import { generateText } from "ai"; //vercel sdk
-import { google } from "@ai-sdk/google";
-import { db } from "@/firebase/admin";
+import { generateText } from 'ai'; //vercel sdk
+import { google } from '@ai-sdk/google';
+import { db } from '@/firebase/admin';
 
 const MAX_QUESTIONS = 30;
 
@@ -35,7 +35,7 @@ const parseArguments = (
   let args: unknown =
     toolCall?.arguments ?? toolCall?.function?.arguments ?? body;
 
-  if (typeof args === "string") {
+  if (typeof args === 'string') {
     try {
       args = JSON.parse(args);
     } catch {
@@ -75,7 +75,7 @@ const parseQuestions = (raw: string): string[] => {
   );
   if (quoted.length > 0) return quoted;
 
-  throw new Error("Model did not return a valid questions array");
+  throw new Error('Model did not return a valid questions array');
 };
 
 export async function POST(request: Request) {
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
 
   if (!role || !type || !level || !techstack || !amount) {
     return reply(
-      "Error: interview details are missing. Ask the candidate for the missing details and call the tool again.",
+      'Error: interview details are missing. Ask the candidate for the missing details and call the tool again.',
     );
   }
 
@@ -108,15 +108,15 @@ export async function POST(request: Request) {
     : 5;
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    console.error("GOOGLE_GENERATIVE_AI_API_KEY is not set");
+    console.error('GOOGLE_GENERATIVE_AI_API_KEY is not set');
     return reply(
-      "Error: the server is missing its Google API configuration. Tell the candidate the interview could not be created and ask if they would like to try again.",
+      'Error: the server is missing its Google API configuration. Tell the candidate the interview could not be created and ask if they would like to try again.',
     );
   }
 
   try {
     const { text: questionsText } = await generateText({
-      model: google("gemini-3.5-flash"),
+      model: google('gemini-3.5-flash'),
       prompt: `Prepare ${questionCount} questions for a job interview.
         The job role is ${role}.
         The job experience level is ${level}.
@@ -138,29 +138,29 @@ export async function POST(request: Request) {
       techstack: Array.isArray(techstack)
         ? techstack.map((t) => String(t).trim()).filter(Boolean)
         : String(techstack)
-            .split(",")
+            .split(',')
             .map((t) => t.trim())
             .filter(Boolean),
       questions,
-      userId: userid ? String(userid) : "",
+      userId: userid ? String(userid) : '',
       finalized: true,
       createdAt: new Date().toISOString(),
     };
 
-    await db.collection("interviews").add(interview);
+    await db.collection('interviews').add(interview);
 
     return reply(
-      "Success: the interview questions were generated and saved. The candidate can start the interview from their dashboard.",
+      'Success: the interview questions were generated and saved. The candidate can start the interview from their dashboard.',
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("Error generating interview:", message);
+    console.error('Error generating interview:', message);
     return reply(
-      "Error: the interview could not be generated. Tell the candidate it failed and ask if they would like to try again.",
+      'Error: the interview could not be generated. Tell the candidate it failed and ask if they would like to try again.',
     );
   }
 }
 
 export async function GET() {
-  return Response.json({ success: true, data: "Thank you!" }, { status: 200 });
+  return Response.json({ success: true, data: 'Thank you!' }, { status: 200 });
 }

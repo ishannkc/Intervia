@@ -1,17 +1,17 @@
-"use server";
+'use server';
 
-import { feedbackSchema } from "@/constants";
-import { db } from "@/firebase/admin";
-import { generateObject } from "ai"; //vercel sdk
-import { google } from "@ai-sdk/google";
+import { feedbackSchema } from '@/constants';
+import { db } from '@/firebase/admin';
+import { generateObject } from 'ai'; //vercel sdk
+import { google } from '@ai-sdk/google';
 
 export async function getInterviewByUserId(
   userId: string,
 ): Promise<Interview[] | null> {
   const interviews = await db
-    .collection("interviews")
-    .where("userId", "==", userId)
-    .orderBy("createdAt", "desc")
+    .collection('interviews')
+    .where('userId', '==', userId)
+    .orderBy('createdAt', 'desc')
     .get();
 
   return interviews.docs.map((doc) => ({
@@ -26,10 +26,10 @@ export async function getLatestInterviews(
   const { userId, limit = 20 } = params;
 
   const interviews = await db
-    .collection("interviews")
-    .orderBy("createdAt", "desc")
-    .where("finalized", "==", true)
-    .where("userId", "!=", userId)
+    .collection('interviews')
+    .orderBy('createdAt', 'desc')
+    .where('finalized', '==', true)
+    .where('userId', '!=', userId)
     .limit(limit)
     .get();
 
@@ -40,7 +40,7 @@ export async function getLatestInterviews(
 }
 
 export async function getInterviewById(id: string): Promise<Interview | null> {
-  const interviews = await db.collection("interviews").doc(id).get();
+  const interviews = await db.collection('interviews').doc(id).get();
 
   return interviews.data() as Interview | null;
 }
@@ -54,7 +54,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
         (sentence: { role: string; content: string }) =>
           `- ${sentence.role}: ${sentence.content}\n`,
       )
-      .join("");
+      .join('');
 
     const {
       object: {
@@ -65,7 +65,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
         finalAssessment,
       },
     } = await generateObject({
-      model: google("gemini-3.5-flash", {
+      model: google('gemini-3.5-flash', {
         structuredOutputs: false,
       }),
       schema: feedbackSchema,
@@ -83,10 +83,10 @@ export async function createFeedback(params: CreateFeedbackParams) {
         - **Confidence & Clarity**: Confidence in responses, engagement, and clarity.
         `,
       system:
-        "You are a professional interviewer analyzing a mock interview. Your task is to evaluate the candidate based on structured categories. Also keep in context that if the user skips a question, then deduct the points to be rated accordingly of how many questions there are. If the user skips all the questions then, rating is automatically zero, if it skips a few then rate accordingly. The highest possible rating is 100 and the lowest is 0.",
+        'You are a professional interviewer analyzing a mock interview. Your task is to evaluate the candidate based on structured categories. Also keep in context that if the user skips a question, then deduct the points to be rated accordingly of how many questions there are. If the user skips all the questions then, rating is automatically zero, if it skips a few then rate accordingly. The highest possible rating is 100 and the lowest is 0.',
     });
 
-    const feedback = await db.collection("feedback").add({
+    const feedback = await db.collection('feedback').add({
       interviewId,
       userId,
       totalScore,
@@ -102,7 +102,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
       feedbackId: feedback.id,
     };
   } catch (e) {
-    console.error("Error Saving Feedback!", e);
+    console.error('Error Saving Feedback!', e);
 
     return { success: false };
   }
@@ -114,10 +114,10 @@ export async function getFeedbackByInterviewId(
   const { interviewId, userId } = params;
 
   const feedbackSnapshot = await db
-    .collection("feedback")
-    .where("interviewId", "==", interviewId)
-    .where("userId", "==", userId)
-    .orderBy("createdAt", "desc")
+    .collection('feedback')
+    .where('interviewId', '==', interviewId)
+    .where('userId', '==', userId)
+    .orderBy('createdAt', 'desc')
     .limit(1)
     .get();
 

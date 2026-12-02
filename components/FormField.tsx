@@ -1,24 +1,24 @@
-import React, { useState } from "react";
-import { FormControl, FormItem, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Controller, FieldValues, Path, Control } from "react-hook-form";
-import { Eye, EyeOff } from "lucide-react";
+import React, { useState } from 'react';
+import { FormControl, FormItem, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Controller, FieldValues, Path, Control } from 'react-hook-form';
+import { Eye, EyeOff } from 'lucide-react';
 
 interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
   name: Path<T>;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "file";
+  type?: 'text' | 'email' | 'password' | 'file';
 }
 
 const FormField = <T extends FieldValues>({
   control,
   name,
   placeholder,
-  type = "text",
+  type = 'text',
 }: FormFieldProps<T>) => {
   const [showPassword, setShowPassword] = useState(false);
-  const isPassword = type === "password";
+  const isPassword = type === 'password';
 
   return (
     <Controller
@@ -31,7 +31,7 @@ const FormField = <T extends FieldValues>({
               <Input
                 className="input pr-10"
                 placeholder={placeholder}
-                type={isPassword ? (showPassword ? "text" : "password") : type}
+                type={isPassword ? (showPassword ? 'text' : 'password') : type}
                 {...field}
               />
               {isPassword && (

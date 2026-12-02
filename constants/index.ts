@@ -1,21 +1,21 @@
-import { CreateAssistantDTO } from "@vapi-ai/web/dist/api";
-import { z } from "zod";
+import { CreateAssistantDTO } from '@vapi-ai/web/dist/api';
+import { z } from 'zod';
 
 const serverUrl =
-  process.env.NEXT_PUBLIC_VAPI_SERVER_URL ?? "https://intervia-xi.vercel.app";
+  process.env.NEXT_PUBLIC_VAPI_SERVER_URL ?? 'https://intervia-xi.vercel.app';
 
 export const generatorAssistant: CreateAssistantDTO = {
-  name: "Intervia Generator",
+  name: 'Intervia Generator',
   firstMessage:
     "Hello! I'll be asking you a few questions and generate a proper interview for you! Let's get started",
   transcriber: {
-    provider: "deepgram",
-    model: "nova-2",
-    language: "en",
+    provider: 'deepgram',
+    model: 'nova-2',
+    language: 'en',
   },
   voice: {
-    provider: "11labs",
-    voiceId: "ryan",
+    provider: '11labs',
+    voiceId: 'ryan',
     stability: 0.4,
     similarityBoost: 0.8,
     speed: 0.9,
@@ -23,11 +23,11 @@ export const generatorAssistant: CreateAssistantDTO = {
     useSpeakerBoost: true,
   },
   model: {
-    provider: "openai",
-    model: "gpt-4o-mini",
+    provider: 'openai',
+    model: 'gpt-4o-mini',
     messages: [
       {
-        role: "system",
+        role: 'system',
         content: `You are Intervia, a friendly voice assistant that builds a personalized mock interview for the candidate.
 
 Collect these five details, one at a time:
@@ -49,47 +49,47 @@ Rules:
     ],
     tools: [
       {
-        type: "function",
+        type: 'function',
         function: {
-          name: "generate_interview",
+          name: 'generate_interview',
           description:
             "Creates the mock interview from the collected details and saves it to the candidate's dashboard.",
           parameters: {
-            type: "object",
+            type: 'object',
             properties: {
               role: {
-                type: "string",
-                description: "The job role the candidate is interviewing for",
+                type: 'string',
+                description: 'The job role the candidate is interviewing for',
               },
               type: {
-                type: "string",
-                description: "Interview type: technical, behavioral or mixed",
+                type: 'string',
+                description: 'Interview type: technical, behavioral or mixed',
               },
               level: {
-                type: "string",
-                description: "The job experience level",
+                type: 'string',
+                description: 'The job experience level',
               },
               techstack: {
-                type: "string",
-                description: "Comma separated list of technologies to cover",
+                type: 'string',
+                description: 'Comma separated list of technologies to cover',
               },
               amount: {
-                type: "string",
-                description: "Number of questions the candidate asked for",
+                type: 'string',
+                description: 'Number of questions the candidate asked for',
               },
               userid: {
-                type: "string",
+                type: 'string',
                 description:
-                  "The candidate user id, exactly as given in the system prompt",
+                  'The candidate user id, exactly as given in the system prompt',
               },
             },
             required: [
-              "role",
-              "type",
-              "level",
-              "techstack",
-              "amount",
-              "userid",
+              'role',
+              'type',
+              'level',
+              'techstack',
+              'amount',
+              'userid',
             ],
           },
         },
@@ -99,30 +99,30 @@ Rules:
         },
         messages: [
           {
-            type: "request-start",
-            content: "One moment while I generate your interview.",
+            type: 'request-start',
+            content: 'One moment while I generate your interview.',
           },
         ],
       },
       {
-        type: "endCall",
+        type: 'endCall',
       },
     ],
   },
 } as CreateAssistantDTO;
 
 export const interviewer: CreateAssistantDTO = {
-  name: "Interviewer",
+  name: 'Interviewer',
   firstMessage:
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about you and your experience. Are you ready for the interview?",
   transcriber: {
-    provider: "deepgram",
-    model: "nova-2",
-    language: "en",
+    provider: 'deepgram',
+    model: 'nova-2',
+    language: 'en',
   },
   voice: {
-    provider: "11labs",
-    voiceId: "ryan",
+    provider: '11labs',
+    voiceId: 'ryan',
     stability: 0.4,
     similarityBoost: 0.8,
     speed: 0.9,
@@ -130,11 +130,11 @@ export const interviewer: CreateAssistantDTO = {
     useSpeakerBoost: true,
   },
   model: {
-    provider: "openai",
-    model: "gpt-4",
+    provider: 'openai',
+    model: 'gpt-4',
     messages: [
       {
-        role: "system",
+        role: 'system',
         content: `You are a professional job interviewer conducting a real-time voice interview with a candidate. Your goal is to assess their qualifications, motivation, and fit for the role.
 
 Interview Guidelines:
@@ -174,27 +174,27 @@ export const feedbackSchema = z.object({
   totalScore: z.number(),
   categoryScores: z.tuple([
     z.object({
-      name: z.literal("Communication Skills"),
+      name: z.literal('Communication Skills'),
       score: z.number(),
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Technical Knowledge"),
+      name: z.literal('Technical Knowledge'),
       score: z.number(),
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Problem Solving"),
+      name: z.literal('Problem Solving'),
       score: z.number(),
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Cultural Fit"),
+      name: z.literal('Cultural Fit'),
       score: z.number(),
       comment: z.string(),
     }),
     z.object({
-      name: z.literal("Confidence and Clarity"),
+      name: z.literal('Confidence and Clarity'),
       score: z.number(),
       comment: z.string(),
     }),

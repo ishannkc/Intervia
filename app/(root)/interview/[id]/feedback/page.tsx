@@ -1,20 +1,20 @@
-import { getCurrentUser } from "@/lib/actions/auth.action";
+import { getCurrentUser } from '@/lib/actions/auth.action';
 import {
   getFeedbackByInterviewId,
   getInterviewById,
-} from "@/lib/actions/general.action";
-import Image from "next/image";
-import { redirect } from "next/navigation";
-import dayjs from "dayjs";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+} from '@/lib/actions/general.action';
+import Image from 'next/image';
+import { redirect } from 'next/navigation';
+import dayjs from 'dayjs';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const Page = async ({ params }: RouteParams) => {
   const { id } = await params;
   const user = await getCurrentUser();
 
   const interview = await getInterviewById(id);
-  if (!interview) redirect("/");
+  if (!interview) redirect('/');
 
   const feedback = await getFeedbackByInterviewId({
     interviewId: id,
@@ -26,7 +26,7 @@ const Page = async ({ params }: RouteParams) => {
     <section className="section-feedback">
       <div className="flex flex-row justify-center">
         <h1 className="text-4xl font-semibold">
-          Feedback on the Interview -{" "}
+          Feedback on the Interview -{' '}
           <span className="capitalize">{interview.role}</span> Interview
         </h1>
       </div>
@@ -35,7 +35,7 @@ const Page = async ({ params }: RouteParams) => {
           <div className="flex flex-row gap-2 iterms-center">
             <Image src="/star.svg" width={22} height={22} alt="star" />
             <p>
-              Final Score:{" "}
+              Final Score:{' '}
               <span className="text-primary-200 font-bold">
                 {feedback?.totalScore}
               </span>
@@ -47,8 +47,8 @@ const Page = async ({ params }: RouteParams) => {
             <Image src="/calendar.svg" width={22} height={22} alt="calendar" />
             <p>
               {feedback?.createdAt
-                ? dayjs(feedback.createdAt).format("MMM D, YYYY h:mm A")
-                : "N/A"}
+                ? dayjs(feedback.createdAt).format('MMM D, YYYY h:mm A')
+                : 'N/A'}
             </p>
           </div>
         </div>

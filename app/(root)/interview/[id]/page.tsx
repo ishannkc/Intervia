@@ -1,14 +1,14 @@
-import Agent from "@/components/Agent";
-import { getCurrentUser } from "@/lib/actions/auth.action";
-import { getInterviewById } from "@/lib/actions/general.action";
-import { redirect } from "next/navigation";
+import Agent from '@/components/Agent';
+import { getCurrentUser } from '@/lib/actions/auth.action';
+import { getInterviewById } from '@/lib/actions/general.action';
+import { redirect } from 'next/navigation';
 
 const Page = async ({ params }: RouteParams) => {
   const { id } = await params;
   const user = await getCurrentUser();
   const interview = await getInterviewById(id);
 
-  if (!interview) redirect("/");
+  if (!interview) redirect('/');
 
   return (
     <div className="space-y-8">
@@ -26,7 +26,7 @@ const Page = async ({ params }: RouteParams) => {
       </div>
       <div className="mt-10">
         <Agent
-          userName={user?.name || ""}
+          userName={user?.name || ''}
           userId={user?.id}
           interviewId={id}
           type="interview"

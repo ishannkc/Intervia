@@ -1,15 +1,15 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import InterviewCard from "@/components/InterviewCard";
-import { getCurrentUser } from "@/lib/actions/auth.action";
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import InterviewCard from '@/components/InterviewCard';
+import { getCurrentUser } from '@/lib/actions/auth.action';
 import {
   getInterviewByUserId,
   getFeedbackByInterviewId,
-} from "@/lib/actions/general.action";
+} from '@/lib/actions/general.action';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 interface Interview {
   id: string;
@@ -25,7 +25,7 @@ interface Interview {
 
 const safeLength = (arr: any[] | null | undefined) => arr?.length ?? 0;
 
-interface InterviewWithFeedback extends Omit<Interview, "createdAt"> {
+interface InterviewWithFeedback extends Omit<Interview, 'createdAt'> {
   hasFeedback: boolean;
   feedback?: any;
   createdAt?: string | Date;
@@ -35,7 +35,7 @@ const Page = async () => {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/sign-in");
+    redirect('/sign-in');
   }
 
   const userInterviews = (await getInterviewByUserId(user.id)) as Interview[];

@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { ReactNode } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 
-import AuthButton from "@/components/AuthButton";
+import AuthButton from '@/components/AuthButton';
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
   return (

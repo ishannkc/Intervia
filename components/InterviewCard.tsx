@@ -1,8 +1,8 @@
-import dayjs from "dayjs"; //for date
-import Image from "next/image";
-import { Button } from "./ui/button";
-import Link from "next/link";
-import TechStackDisplay from "./TechStackDisplay";
+import dayjs from 'dayjs'; //for date
+import Image from 'next/image';
+import { Button } from './ui/button';
+import Link from 'next/link';
+import TechStackDisplay from './TechStackDisplay';
 
 interface Feedback {
   id?: string;
@@ -32,13 +32,13 @@ interface InterviewCardProps {
 }
 
 const formatLevelText = (text: string): string => {
-  if (!text) return "";
+  if (!text) return '';
 
   const formatted = text
     .toLowerCase()
     .split(/[\s-]+/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    .join(' ');
 
   // ends techstack with "level"
   const levelRegex = /\blevel\s*$/i;
@@ -58,16 +58,16 @@ const InterviewCard = ({
   createdAt,
   feedback,
 }: InterviewCardProps) => {
-  const normalizedType = /mix/gi.test(type) ? "Mixed" : type;
-  const formattedLevel = level ? formatLevelText(level) : "";
+  const normalizedType = /mix/gi.test(type) ? 'Mixed' : type;
+  const formattedLevel = level ? formatLevelText(level) : '';
   const formattedDate = dayjs(
     feedback?.createdAt || createdAt || Date.now(),
-  ).format("MMM D, YYYY");
+  ).format('MMM D, YYYY');
   const hasFeedback = !!feedback?.finalAssessment;
 
   return (
     <div
-      className={`card-border w-[360px] m-sm:w-full ${hasFeedback ? "h-auto" : "max-h-96"}`}
+      className={`card-border w-[360px] m-sm:w-full ${hasFeedback ? 'h-auto' : 'max-h-96'}`}
     >
       <div className="card-interview h-full flex flex-col">
         <div className="flex-1 flex flex-col">
@@ -135,7 +135,7 @@ const InterviewCard = ({
 
           <Button asChild className="btn-primary">
             <Link href={`/interview/${id}`} className="w-full text-center">
-              {hasFeedback ? "Retake Interview" : "Take Interview"}
+              {hasFeedback ? 'Retake Interview' : 'Take Interview'}
             </Link>
           </Button>
         </div>

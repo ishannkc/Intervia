@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 interface TechStackDisplayProps {
   techStack?: string[];
@@ -8,19 +8,19 @@ interface TechStackDisplayProps {
 
 // Helper function to format tech stack names with proper title case
 const formatTechName = (name: string): string => {
-  if (!name) return "";
+  if (!name) return '';
 
   return name
     .toLowerCase()
     .split(/[\s-]+/) // Split by spaces or hyphens
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    .join(' ');
 };
 
 const TechStackDisplay = ({
   techStack = [],
   maxItems = 4,
-  className = "",
+  className = '',
 }: TechStackDisplayProps) => {
   if (!techStack || techStack.length === 0) return null;
 
@@ -33,7 +33,7 @@ const TechStackDisplay = ({
   if (displayItems.length === 0) return null;
 
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
+    <div className={cn('flex flex-wrap gap-2', className)}>
       {displayItems.map((tech, index) => (
         <span
           key={`${tech}-${index}`}

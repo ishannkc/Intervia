@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { vapi } from "@/lib/vapi.sdk";
-import { generatorAssistant, interviewer } from "@/constants";
-import { createFeedback } from "@/lib/actions/general.action";
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { vapi } from '@/lib/vapi.sdk';
+import { generatorAssistant, interviewer } from '@/constants';
+import { createFeedback } from '@/lib/actions/general.action';
 
 enum CallStatus {
-  INACTIVE = "INACTIVE",
-  CONNECTING = "CONNECTING",
-  ACTIVE = "ACTIVE",
-  FINISHED = "FINISHED",
+  INACTIVE = 'INACTIVE',
+  CONNECTING = 'CONNECTING',
+  ACTIVE = 'ACTIVE',
+  FINISHED = 'FINISHED',
 }
 
 interface SavedMessage {
-  role: "user" | "system" | "assistant";
+  role: 'user' | 'system' | 'assistant';
   content: string;
 }
 
@@ -37,7 +37,7 @@ const Agent = ({
     const onCallEnd = () => setCallStatus(CallStatus.FINISHED);
 
     const onMessage = (message: Message) => {
-      if (message.type === "transcript" && message.transcriptType === "final") {
+      if (message.type === 'transcript' && message.transcriptType === 'final') {
         const newMessage = { role: message.role, content: message.transcript };
 
         setMessages((prev) => [...prev, newMessage]);
@@ -49,8 +49,8 @@ const Agent = ({
 
     const onError = (error: Error) => {
       //ignore meeting due to ejection(not critical)
-      if (!error.message?.includes("Meeting ended due to ejection")) {
-        console.log("Error", error);
+      if (!error.message?.includes('Meeting ended due to ejection')) {
+        console.log('Error', error);
       }
 
       setCallStatus((current) =>
@@ -58,25 +58,25 @@ const Agent = ({
       );
     };
 
-    vapi.on("call-start", onCallStart);
-    vapi.on("call-end", onCallEnd);
-    vapi.on("message", onMessage);
-    vapi.on("speech-start", onSpeechStart);
-    vapi.on("speech-end", onSpeechEnd);
-    vapi.on("error", onError);
+    vapi.on('call-start', onCallStart);
+    vapi.on('call-end', onCallEnd);
+    vapi.on('message', onMessage);
+    vapi.on('speech-start', onSpeechStart);
+    vapi.on('speech-end', onSpeechEnd);
+    vapi.on('error', onError);
 
     return () => {
-      vapi.off("call-end", onCallEnd);
-      vapi.off("message", onMessage);
-      vapi.off("speech-start", onSpeechStart);
-      vapi.off("speech-end", onSpeechEnd);
-      vapi.off("error", onError);
-      vapi.off("call-start", onCallStart);
+      vapi.off('call-end', onCallEnd);
+      vapi.off('message', onMessage);
+      vapi.off('speech-start', onSpeechStart);
+      vapi.off('speech-end', onSpeechEnd);
+      vapi.off('error', onError);
+      vapi.off('call-start', onCallStart);
     };
   }, []);
 
   const handleGenerateFeedback = async (messages: SavedMessage[]) => {
-    console.log("Generate feedback here.");
+    console.log('Generate feedback here.');
 
     const { success, feedbackId: id } = await createFeedback({
       interviewId: interviewId!,
@@ -87,15 +87,15 @@ const Agent = ({
     if (success && id) {
       router.push(`/interview/${interviewId}/feedback`);
     } else {
-      console.log("Error saving feedback");
-      router.push("/");
+      console.log('Error saving feedback');
+      router.push('/');
     }
   };
 
   useEffect(() => {
     if (callStatus === CallStatus.FINISHED) {
-      if (type === "generate") {
-        router.push("/");
+      if (type === 'generate') {
+        router.push('/');
       } else {
         handleGenerateFeedback(messages);
       }
@@ -106,7 +106,7 @@ const Agent = ({
     setCallStatus(CallStatus.CONNECTING);
 
     try {
-      if (type === "generate") {
+      if (type === 'generate') {
         await vapi.start(generatorAssistant, {
           variableValues: {
             username: userName,
@@ -114,11 +114,11 @@ const Agent = ({
           },
         });
       } else {
-        let formattedQuestions = "";
+        let formattedQuestions = '';
         if (questions) {
           formattedQuestions = questions
             .map((question) => `- ${question}`)
-            .join("\n");
+            .join('\n');
         }
 
         await vapi.start(interviewer, {
@@ -128,7 +128,7 @@ const Agent = ({
         });
       }
     } catch (error) {
-      console.error("Error starting call:", error);
+      console.error('Error starting call:', error);
       setCallStatus(CallStatus.INACTIVE);
     }
   };
@@ -178,8 +178,8 @@ const Agent = ({
             <p
               key={latestMessage}
               className={cn(
-                "transition-opacity duration-500 opacity-0",
-                "animate-fadeIn opacity-100",
+                'transition-opacity duration-500 opacity-0',
+                'animate-fadeIn opacity-100',
               )}
             >
               {latestMessage}
@@ -189,15 +189,15 @@ const Agent = ({
       )}
 
       <div className="w-full flex justify-center">
-        {callStatus !== "ACTIVE" ? (
+        {callStatus !== 'ACTIVE' ? (
           <button className="relative btn-call" onClick={handleCall}>
             <span
               className={cn(
-                "absolute animate-ping rounded-full opacity-75",
-                callStatus !== "CONNECTING" && "hidden",
+                'absolute animate-ping rounded-full opacity-75',
+                callStatus !== 'CONNECTING' && 'hidden',
               )}
             />
-            <span>{isCallInactiveOrFinished ? "Call" : ". . ."}</span>
+            <span>{isCallInactiveOrFinished ? 'Call' : '. . .'}</span>
           </button>
         ) : (
           <button className="btn-disconnect" onClick={handleDisconnect}>

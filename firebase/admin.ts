@@ -1,6 +1,6 @@
-import { initializeApp, getApps, cert, type App } from "firebase-admin/app";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getAuth, type Auth } from "firebase-admin/auth";
+import { initializeApp, getApps, cert, type App } from 'firebase-admin/app';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 
 let adminApp: App | undefined;
 let firestore: Firestore | undefined;
@@ -11,11 +11,11 @@ const getAdminApp = (): App => {
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
-      "Firebase Admin credentials are missing. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY.",
+      'Firebase Admin credentials are missing. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY.',
     );
   }
 
@@ -46,7 +46,7 @@ export const db = new Proxy({} as Firestore, {
       property,
       getAdminFirestore(),
     );
-    return typeof value === "function"
+    return typeof value === 'function'
       ? value.bind(getAdminFirestore())
       : value;
   },
@@ -55,6 +55,6 @@ export const db = new Proxy({} as Firestore, {
 export const auth = new Proxy({} as Auth, {
   get(_target, property) {
     const value = Reflect.get(getAdminAuth(), property, getAdminAuth());
-    return typeof value === "function" ? value.bind(getAdminAuth()) : value;
+    return typeof value === 'function' ? value.bind(getAdminAuth()) : value;
   },
 });

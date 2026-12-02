@@ -1,13 +1,13 @@
-"use server";
+'use server';
 
-import { db, auth } from "@/firebase/admin";
-import { cookies } from "next/headers";
+import { db, auth } from '@/firebase/admin';
+import { cookies } from 'next/headers';
 
 const ONE_WEEK = 60 * 60 * 24 * 7;
 
 const buildProfile = (data: { email?: string; name?: string }) => ({
-  name: data.name?.trim() || data.email?.split("@")[0] || "User",
-  email: data.email ?? "",
+  name: data.name?.trim() || data.email?.split('@')[0] || 'User',
+  email: data.email ?? '',
 });
 
 /**
@@ -20,7 +20,7 @@ async function ensureUserProfile(
   uid: string,
   fallback: { email?: string; name?: string },
 ) {
-  const userRef = db.collection("users").doc(uid);
+  const userRef = db.collection('users').doc(uid);
   const snapshot = await userRef.get();
 
   if (!snapshot.exists) {
@@ -35,34 +35,34 @@ export async function signUp(params: SignUpParams) {
   const { uid, name, email } = params;
 
   try {
-    const userRecord = await db.collection("users").doc(uid).get();
+    const userRecord = await db.collection('users').doc(uid).get();
 
     if (userRecord.exists) {
       return {
         success: false,
-        message: "Email already in Use",
+        message: 'Email already in Use',
       };
     }
 
-    await db.collection("users").doc(uid).set({
+    await db.collection('users').doc(uid).set({
       name,
       email,
     });
 
     return {
       success: true,
-      message: "Account created successfully!",
+      message: 'Account created successfully!',
     };
   } catch (e: any) {
-    if (e.code === "auth/email-already-exists") {
+    if (e.code === 'auth/email-already-exists') {
       return {
         success: false,
-        message: "Email already in Use",
+        message: 'Email already in Use',
       };
     }
     return {
       success: false,
-      message: "Account creation Failed",
+      message: 'Account creation Failed',
     };
   }
 }
@@ -87,7 +87,7 @@ export async function signIn(params: SignInParams) {
   } catch (e) {
     return {
       success: false,
-      message: "Invalid email or password",
+      message: 'Invalid email or password',
     };
   }
 }
@@ -99,25 +99,25 @@ export async function setSessionCookie(idToken: string) {
     expiresIn: ONE_WEEK * 1000,
   });
 
-  cookieStore.set("session", sessionCookie, {
+  cookieStore.set('session', sessionCookie, {
     maxAge: ONE_WEEK,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    sameSite: "lax",
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    sameSite: 'lax',
   });
 }
 
 export async function signOutSession() {
   const cookieStore = await cookies();
 
-  cookieStore.delete("session");
+  cookieStore.delete('session');
 }
 
 export async function getCurrentUser(): Promise<User | null> {
   const cookieStore = await cookies();
 
-  const sessionCookie = cookieStore.get("session")?.value;
+  const sessionCookie = cookieStore.get('session')?.value;
 
   if (!sessionCookie) return null;
 

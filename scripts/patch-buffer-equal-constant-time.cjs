@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-"use strict";
+'use strict';
 
 /**
  * Patches installed copies of buffer-equal-constant-time@1.0.1.
@@ -19,26 +19,26 @@
  * See vendor/buffer-equal-constant-time/README.md for details.
  */
 
-const fs = require("node:fs");
-const path = require("node:path");
+const fs = require('node:fs');
+const path = require('node:path');
 
-const PACKAGE_NAME = "buffer-equal-constant-time";
-const ROOT = path.join(__dirname, "..");
+const PACKAGE_NAME = 'buffer-equal-constant-time';
+const ROOT = path.join(__dirname, '..');
 const REPLACEMENT = fs.readFileSync(
-  path.join(ROOT, "vendor", PACKAGE_NAME, "index.js"),
-  "utf8",
+  path.join(ROOT, 'vendor', PACKAGE_NAME, 'index.js'),
+  'utf8',
 );
 
 let patched = 0;
 let alreadyPatched = 0;
 
 function patchPackage(directory) {
-  const manifestPath = path.join(directory, "package.json");
-  const entryPath = path.join(directory, "index.js");
+  const manifestPath = path.join(directory, 'package.json');
+  const entryPath = path.join(directory, 'index.js');
 
   let manifest;
   try {
-    manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch {
     return false;
   }
@@ -47,10 +47,10 @@ function patchPackage(directory) {
     return false;
   }
 
-  const current = fs.readFileSync(entryPath, "utf8");
+  const current = fs.readFileSync(entryPath, 'utf8');
   if (current === REPLACEMENT) {
     alreadyPatched += 1;
-  } else if (current.includes("SlowBuffer")) {
+  } else if (current.includes('SlowBuffer')) {
     fs.writeFileSync(entryPath, REPLACEMENT);
     patched += 1;
     console.log(
@@ -89,11 +89,11 @@ function walk(directory, depth) {
   }
 }
 
-walk(path.join(ROOT, "node_modules"), 0);
+walk(path.join(ROOT, 'node_modules'), 0);
 
 if (patched === 0 && alreadyPatched === 0) {
   console.log(
-    "[patch] buffer-equal-constant-time not installed, nothing to patch",
+    '[patch] buffer-equal-constant-time not installed, nothing to patch',
   );
 } else if (patched > 0) {
   console.log(
