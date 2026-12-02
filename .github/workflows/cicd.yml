@@ -31,3 +31,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Test Docker build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
