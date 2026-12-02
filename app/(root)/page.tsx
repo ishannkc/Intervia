@@ -1,9 +1,12 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import InterviewCard from '@/components/InterviewCard';
 import { getCurrentUser } from '@/lib/actions/auth.action';
 import { getInterviewByUserId, getFeedbackByInterviewId } from "@/lib/actions/general.action";
+
+export const dynamic = 'force-dynamic';
 
 
 interface Interview {
@@ -31,11 +34,7 @@ const Page = async () => {
   const user = await getCurrentUser();
   
   if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p>Please sign in to view interviews</p>
-      </div>
-    );
+    redirect('/sign-in');
   }
 
   

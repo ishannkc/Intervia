@@ -5,6 +5,32 @@ import { cookies } from "next/headers";
 
 const ONE_WEEK = 60 * 60 * 24 * 7;
 
+const buildProfile = (data: { email?: string; name?: string }) => ({
+  name: data.name?.trim() || data.email?.split('@')[0] || 'User',
+  email: data.email ?? '',
+});
+
+/**
+ * A valid Firebase session is not enough on its own: the rest of the app
+ * expects a matching document in the `users` collection. Accounts created
+ * outside the sign-up flow (or whose profile write failed) have no document,
+ * which made them look signed out even with a valid session cookie.
+ */
+async function ensureUserProfile(
+  uid: string,
+  fallback: { email?: string; name?: string }
+) {
+  const userRef = db.collection('users').doc(uid);
+  const snapshot = await userRef.get();
+
+  if (!snapshot.exists) {
+    await userRef.set(buildProfile(fallback));
+    return userRef.get();
+  }
+
+  return snapshot;
+}
+
 export async function signUp(params: SignUpParams) {
   const { uid, name, email } = params;
 
@@ -47,12 +73,11 @@ export async function signIn(params: SignInParams) {
   try {
     const userRecord = await auth.getUserByEmail(email);
 
-    if (!userRecord) {
-      return {
-        success: false,
-        message: "Invalid email or password"
-      }
-    }
+    // Create the Firestore profile if it is missing so the session is usable.
+    await ensureUserProfile(userRecord.uid, {
+      email: userRecord.email ?? email,
+      name: userRecord.displayName ?? undefined,
+    });
 
     await setSessionCookie(idToken)
 
@@ -84,6 +109,12 @@ export async function setSessionCookie(idToken: string) {
   })
 }
 
+export async function signOutSession() {
+  const cookieStore = await cookies()
+
+  cookieStore.delete('session')
+}
+
 export async function getCurrentUser(): Promise<User | null> {
   const cookieStore = await cookies();
 
@@ -94,12 +125,11 @@ export async function getCurrentUser(): Promise<User | null> {
   try {
     const decodedClaims = await auth.verifySessionCookie(sessionCookie, true)
 
-    const userRecord = await db.
-      collection('users')
-      .doc(decodedClaims.uid)
-      .get();
-
-    if (!userRecord.exists) return null;
+    // Heal accounts that predate the profile document (or whose write failed).
+    const userRecord = await ensureUserProfile(decodedClaims.uid, {
+      email: decodedClaims.email,
+      name: decodedClaims.name as string | undefined,
+    });
 
     return {
       ...userRecord.data(),
