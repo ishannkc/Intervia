@@ -75,3 +75,13 @@ jobs:
             NEXT_PUBLIC_VAPI_SERVER_URL=${{ vars.NEXT_PUBLIC_VAPI_SERVER_URL }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE_URL: docker.io/${{ vars.DOCKERHUB_USERNAME }}/intervia:${{ github.sha }}
+        run: |
+          : "${RENDER_DEPLOY_HOOK_URL:?RENDER_DEPLOY_HOOK_URL secret is not set}"
+          ENCODED_IMAGE_URL=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["IMAGE_URL"], safe=""))')
+          echo "Deploying ${IMAGE_URL}"
+          curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
