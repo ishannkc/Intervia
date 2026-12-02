@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Button } from './ui/button';
 import Link from 'next/link';
 import TechStackDisplay from './TechStackDisplay';
+import { formatLevelText } from '@/lib/format';
 
 interface Feedback {
   id?: string;
@@ -30,23 +31,6 @@ interface InterviewCardProps {
   createdAt?: Date | string;
   feedback?: Feedback | null;
 }
-
-const formatLevelText = (text: string): string => {
-  if (!text) return '';
-
-  const formatted = text
-    .toLowerCase()
-    .split(/[\s-]+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
-  // ends techstack with "level"
-  const levelRegex = /\blevel\s*$/i;
-  if (!levelRegex.test(formatted)) {
-    return `${formatted} Level`;
-  }
-  return formatted;
-};
 
 const InterviewCard = ({
   id,

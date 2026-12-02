@@ -1,92 +1,14 @@
 import { generateText } from 'ai'; //vercel sdk
 import { google } from '@ai-sdk/google';
 import { db } from '@/firebase/admin';
+import {
+  extractToolCall,
+  parseArguments,
+  type VapiBody,
+} from '@/lib/vapi/parse';
+import { parseQuestions } from '@/lib/vapi/questions';
 
 const MAX_QUESTIONS = 30;
-
-interface GenerateArguments {
-  role?: string;
-  type?: string;
-  level?: string;
-  techstack?: string | string[];
-  amount?: string | number;
-  userid?: string;
-}
-
-interface ToolCallShape {
-  id?: string;
-  arguments?: unknown;
-  function?: { arguments?: unknown };
-}
-
-interface ToolCallList {
-  toolCalls?: ToolCallShape[];
-}
-
-interface VapiBody {
-  message?: { toolCallList?: ToolCallShape[] | ToolCallList };
-  toolCall?: ToolCallShape;
-  toolCalls?: ToolCallShape[];
-}
-
-const extractToolCall = (body: VapiBody): ToolCallShape | undefined => {
-  const toolCallList = body?.message?.toolCallList;
-  const firstFromList = Array.isArray(toolCallList)
-    ? toolCallList[0]
-    : toolCallList?.toolCalls?.[0];
-
-  return firstFromList ?? body?.toolCall ?? body?.toolCalls?.[0];
-};
-
-const parseArguments = (
-  toolCall: ToolCallShape | undefined,
-  body: VapiBody,
-): GenerateArguments => {
-  let args: unknown =
-    toolCall?.arguments ?? toolCall?.function?.arguments ?? body;
-
-  if (typeof args === 'string') {
-    try {
-      args = JSON.parse(args);
-    } catch {
-      args = {};
-    }
-  }
-
-  return (args ?? {}) as GenerateArguments;
-};
-
-const parseQuestions = (raw: string): string[] => {
-  const cleaned = raw.trim();
-
-  const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = (fenced ? fenced[1] : cleaned).trim();
-
-  const attempts: string[] = [candidate];
-
-  const arrayMatch = candidate.match(/\[[\s\S]*\]/);
-  if (arrayMatch) attempts.push(arrayMatch[0]);
-
-  for (const attempt of attempts) {
-    try {
-      const parsed = JSON.parse(attempt);
-      const questions = Array.isArray(parsed) ? parsed : parsed?.questions;
-
-      if (Array.isArray(questions) && questions.length > 0) {
-        return questions.map((q) => String(q).trim()).filter(Boolean);
-      }
-    } catch {
-      // Try the next extraction strategy
-    }
-  }
-
-  const quoted = (candidate.match(/"([^"]+)"/g) ?? []).map((q) =>
-    q.slice(1, -1),
-  );
-  if (quoted.length > 0) return quoted;
-
-  throw new Error('Model did not return a valid questions array');
-};
 
 export async function POST(request: Request) {
   let body: VapiBody = {};
