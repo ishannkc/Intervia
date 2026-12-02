@@ -95,7 +95,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
       email: '',
       password: '',
       confirmPassword: '',
-    } as any,
+    } as z.infer<typeof signUpSchema>,
   });
 
   // Handle form validation changes
@@ -189,8 +189,9 @@ const AuthForm = ({ type }: { type: FormType }) => {
         // freshly set session cookie instead of any cached RSC payload.
         window.location.assign('/');
       }
-    } catch (error: any) {
-      const errorMessage = error?.message?.toLowerCase() || '';
+    } catch (error) {
+      const errorText = error instanceof Error ? error.message : String(error);
+      const errorMessage = errorText.toLowerCase();
 
       if (errorMessage.includes('auth/email-already-in-use')) {
         toast.error('Email already in Use');
@@ -204,7 +205,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
       ) {
         toast.error('Invalid email or password');
       } else {
-        toast.error(`There was an error: ${error.message}`);
+        toast.error(`There was an error: ${errorText}`);
       }
     }
   }

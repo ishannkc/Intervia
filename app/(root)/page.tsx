@@ -23,11 +23,11 @@ interface Interview {
   finalized: boolean;
 }
 
-const safeLength = (arr: any[] | null | undefined) => arr?.length ?? 0;
+const safeLength = (arr: unknown[] | null | undefined) => arr?.length ?? 0;
 
 interface InterviewWithFeedback extends Omit<Interview, 'createdAt'> {
   hasFeedback: boolean;
-  feedback?: any;
+  feedback?: Feedback | null;
   createdAt?: string | Date;
 }
 

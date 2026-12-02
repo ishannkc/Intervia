@@ -50,7 +50,6 @@ const formatLevelText = (text: string): string => {
 
 const InterviewCard = ({
   id,
-  userId,
   role,
   type,
   level,
@@ -110,7 +109,7 @@ const InterviewCard = ({
           {!hasFeedback && (
             <div className="flex-1 flex items-center">
               <p className="text-gray-500 text-center w-full">
-                You haven't taken the interview yet!
+                You haven&apos;t taken the interview yet!
               </p>
             </div>
           )}

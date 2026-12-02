@@ -53,8 +53,13 @@ export async function signUp(params: SignUpParams) {
       success: true,
       message: 'Account created successfully!',
     };
-  } catch (e: any) {
-    if (e.code === 'auth/email-already-exists') {
+  } catch (e) {
+    if (
+      typeof e === 'object' &&
+      e !== null &&
+      'code' in e &&
+      e.code === 'auth/email-already-exists'
+    ) {
       return {
         success: false,
         message: 'Email already in Use',
@@ -84,7 +89,7 @@ export async function signIn(params: SignInParams) {
     return {
       success: true,
     };
-  } catch (e) {
+  } catch {
     return {
       success: false,
       message: 'Invalid email or password',
@@ -134,7 +139,7 @@ export async function getCurrentUser(): Promise<User | null> {
       ...userRecord.data(),
       id: userRecord.id,
     } as User;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

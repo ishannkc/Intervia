@@ -36,6 +36,6 @@ vapi.on('error', (error) => {
   }
 
   if (process.env.NODE_ENV === 'development') {
-    console.log('[VAPI] Error:', error);
+    console.warn('[VAPI] Error:', error);
   }
 });

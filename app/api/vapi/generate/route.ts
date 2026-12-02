@@ -19,7 +19,17 @@ interface ToolCallShape {
   function?: { arguments?: unknown };
 }
 
-const extractToolCall = (body: any): ToolCallShape | undefined => {
+interface ToolCallList {
+  toolCalls?: ToolCallShape[];
+}
+
+interface VapiBody {
+  message?: { toolCallList?: ToolCallShape[] | ToolCallList };
+  toolCall?: ToolCallShape;
+  toolCalls?: ToolCallShape[];
+}
+
+const extractToolCall = (body: VapiBody): ToolCallShape | undefined => {
   const toolCallList = body?.message?.toolCallList;
   const firstFromList = Array.isArray(toolCallList)
     ? toolCallList[0]
@@ -30,7 +40,7 @@ const extractToolCall = (body: any): ToolCallShape | undefined => {
 
 const parseArguments = (
   toolCall: ToolCallShape | undefined,
-  body: any,
+  body: VapiBody,
 ): GenerateArguments => {
   let args: unknown =
     toolCall?.arguments ?? toolCall?.function?.arguments ?? body;
@@ -79,7 +89,7 @@ const parseQuestions = (raw: string): string[] => {
 };
 
 export async function POST(request: Request) {
-  let body: any = {};
+  let body: VapiBody = {};
   try {
     body = await request.json();
   } catch {

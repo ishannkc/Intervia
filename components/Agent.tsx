@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { vapi } from '@/lib/vapi.sdk';
 import { generatorAssistant, interviewer } from '@/constants';
 import { createFeedback } from '@/lib/actions/general.action';
@@ -50,7 +50,7 @@ const Agent = ({
     const onError = (error: Error) => {
       //ignore meeting due to ejection(not critical)
       if (!error.message?.includes('Meeting ended due to ejection')) {
-        console.log('Error', error);
+        console.error('Error', error);
       }
 
       setCallStatus((current) =>
@@ -75,22 +75,23 @@ const Agent = ({
     };
   }, []);
 
-  const handleGenerateFeedback = async (messages: SavedMessage[]) => {
-    console.log('Generate feedback here.');
+  const handleGenerateFeedback = useCallback(
+    async (messages: SavedMessage[]) => {
+      const { success, feedbackId: id } = await createFeedback({
+        interviewId: interviewId!,
+        userId: userId!,
+        transcript: messages,
+      });
 
-    const { success, feedbackId: id } = await createFeedback({
-      interviewId: interviewId!,
-      userId: userId!,
-      transcript: messages,
-    });
-
-    if (success && id) {
-      router.push(`/interview/${interviewId}/feedback`);
-    } else {
-      console.log('Error saving feedback');
-      router.push('/');
-    }
-  };
+      if (success && id) {
+        router.push(`/interview/${interviewId}/feedback`);
+      } else {
+        console.error('Error saving feedback');
+        router.push('/');
+      }
+    },
+    [interviewId, userId, router],
+  );
 
   useEffect(() => {
     if (callStatus === CallStatus.FINISHED) {
@@ -100,7 +101,7 @@ const Agent = ({
         handleGenerateFeedback(messages);
       }
     }
-  }, [messages, callStatus, type, userId]);
+  }, [messages, callStatus, type, userId, router, handleGenerateFeedback]);
 
   const handleCall = async () => {
     setCallStatus(CallStatus.CONNECTING);
