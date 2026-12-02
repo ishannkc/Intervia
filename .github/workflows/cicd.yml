@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, cicd-deployment]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -41,7 +41,7 @@ jobs:
   deploy:
     name: Deploy
     needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cicd-deployment'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     concurrency:
