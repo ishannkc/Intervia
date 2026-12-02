@@ -130,10 +130,17 @@ const AuthForm = ({ type }: { type: FormType }) => {
           return
         }
 
-        await signIn({ email, idToken })
+        const result = await signIn({ email, idToken })
+
+        if (!result.success) {
+          toast.error(result.message)
+          return
+        }
 
         toast.success('Logged In successfully!')
-        router.push('/')
+        // Full navigation so the server render is guaranteed to use the
+        // freshly set session cookie instead of any cached RSC payload.
+        window.location.assign('/')
       }
     } catch (error: any) {
       const errorMessage = error?.message?.toLowerCase() || ""
@@ -194,7 +201,11 @@ const AuthForm = ({ type }: { type: FormType }) => {
               />
             )}
 
-            <Button className="btn" type="submit">
+            <Button
+              className="btn"
+              type="submit"
+              disabled={form.formState.isSubmitting}
+            >
               {isSignIn ? "Sign In" : "Create an Account"}
             </Button>
           </form>

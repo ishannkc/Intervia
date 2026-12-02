@@ -62,6 +62,32 @@ Intervia is an advanced interview preparation platform that leverages AI to help
    ```
    Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## 🐳 Docker
+
+### 🔨 Build the image
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_VAPI_WEB_TOKEN=your_vapi_web_token \
+  --build-arg NEXT_PUBLIC_VAPI_SERVER_URL=https://intervia-xi.vercel.app \
+  -t intervia:v1 .
+```
+
+```powershell
+docker build `
+  --build-arg NEXT_PUBLIC_VAPI_WEB_TOKEN=$env:NEXT_PUBLIC_VAPI_WEB_TOKEN `
+  --build-arg NEXT_PUBLIC_VAPI_SERVER_URL=$env:NEXT_PUBLIC_VAPI_SERVER_URL `
+  -t intervia:v1 .
+```
+
+### ▶️ Run the container
+
+```bash
+docker run -d --name intervia -p 3000:3000 --env-file .env.local intervia:v1
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
 ## 🛠️ Technologies Used
 
 - **Frontend**: Next.js 15, TypeScript, React 19
