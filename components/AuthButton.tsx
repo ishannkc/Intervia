@@ -40,7 +40,6 @@ export default function AuthButton() {
     window.location.assign('/sign-in');
   };
 
-
   if (isLoading) return null;
 
   // Only show log out button on the homepage when authenticated

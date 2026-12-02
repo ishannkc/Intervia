@@ -1,12 +1,10 @@
-import {ReactNode} from 'react'
-import Link from "next/link";
-import Image from "next/image";
-
+import { ReactNode } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 
 import AuthButton from '@/components/AuthButton';
 
-const RootLayout =async({children}:{children: ReactNode}) => {
-
+const RootLayout = async ({ children }: { children: ReactNode }) => {
   return (
     <div className="root-layout">
       <nav className="flex justify-between items-center p-4 border-b">
@@ -18,11 +16,9 @@ const RootLayout =async({children}:{children: ReactNode}) => {
           <AuthButton />
         </div>
       </nav>
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
     </div>
   );
-}
+};
 
-export default RootLayout
+export default RootLayout;

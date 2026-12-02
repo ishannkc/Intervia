@@ -26,7 +26,7 @@ const PACKAGE_NAME = 'buffer-equal-constant-time';
 const ROOT = path.join(__dirname, '..');
 const REPLACEMENT = fs.readFileSync(
   path.join(ROOT, 'vendor', PACKAGE_NAME, 'index.js'),
-  'utf8'
+  'utf8',
 );
 
 let patched = 0;
@@ -54,7 +54,7 @@ function patchPackage(directory) {
     fs.writeFileSync(entryPath, REPLACEMENT);
     patched += 1;
     console.log(
-      `[patch] buffer-equal-constant-time -> ${path.relative(ROOT, entryPath)}`
+      `[patch] buffer-equal-constant-time -> ${path.relative(ROOT, entryPath)}`,
     );
   }
 
@@ -93,10 +93,10 @@ walk(path.join(ROOT, 'node_modules'), 0);
 
 if (patched === 0 && alreadyPatched === 0) {
   console.log(
-    '[patch] buffer-equal-constant-time not installed, nothing to patch'
+    '[patch] buffer-equal-constant-time not installed, nothing to patch',
   );
 } else if (patched > 0) {
   console.log(
-    `[patch] buffer-equal-constant-time patched (${patched} file(s) updated, ${alreadyPatched} already current)`
+    `[patch] buffer-equal-constant-time patched (${patched} file(s) updated, ${alreadyPatched} already current)`,
   );
 }

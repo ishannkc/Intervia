@@ -1,7 +1,7 @@
 'use server';
 
-import { db, auth } from "@/firebase/admin";
-import { cookies } from "next/headers";
+import { db, auth } from '@/firebase/admin';
+import { cookies } from 'next/headers';
 
 const ONE_WEEK = 60 * 60 * 24 * 7;
 
@@ -18,7 +18,7 @@ const buildProfile = (data: { email?: string; name?: string }) => ({
  */
 async function ensureUserProfile(
   uid: string,
-  fallback: { email?: string; name?: string }
+  fallback: { email?: string; name?: string },
 ) {
   const userRef = db.collection('users').doc(uid);
   const snapshot = await userRef.get();
@@ -40,30 +40,35 @@ export async function signUp(params: SignUpParams) {
     if (userRecord.exists) {
       return {
         success: false,
-        message: "Email already in Use"
-      }
+        message: 'Email already in Use',
+      };
     }
 
     await db.collection('users').doc(uid).set({
-      name, email
-    })
+      name,
+      email,
+    });
 
     return {
       success: true,
-      message: "Account created successfully!"
-    }
-
-  } catch (e: any) {
-    if (e.code === 'auth/email-already-exists') {
+      message: 'Account created successfully!',
+    };
+  } catch (e) {
+    if (
+      typeof e === 'object' &&
+      e !== null &&
+      'code' in e &&
+      e.code === 'auth/email-already-exists'
+    ) {
       return {
         success: false,
-        message: "Email already in Use"
-      }
+        message: 'Email already in Use',
+      };
     }
     return {
       success: false,
-      message: "Account creation Failed"
-    }
+      message: 'Account creation Failed',
+    };
   }
 }
 
@@ -79,40 +84,39 @@ export async function signIn(params: SignInParams) {
       name: userRecord.displayName ?? undefined,
     });
 
-    await setSessionCookie(idToken)
+    await setSessionCookie(idToken);
 
     return {
-      success: true
-    }
-
-  } catch (e) {
+      success: true,
+    };
+  } catch {
     return {
       success: false,
-      message: "Invalid email or password"
-    }
+      message: 'Invalid email or password',
+    };
   }
 }
 
 export async function setSessionCookie(idToken: string) {
-  const cookieStore = await cookies()
+  const cookieStore = await cookies();
 
   const sessionCookie = await auth.createSessionCookie(idToken, {
     expiresIn: ONE_WEEK * 1000,
-  })
+  });
 
   cookieStore.set('session', sessionCookie, {
     maxAge: ONE_WEEK,
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    sameSite: 'lax'
-  })
+    sameSite: 'lax',
+  });
 }
 
 export async function signOutSession() {
-  const cookieStore = await cookies()
+  const cookieStore = await cookies();
 
-  cookieStore.delete('session')
+  cookieStore.delete('session');
 }
 
 export async function getCurrentUser(): Promise<User | null> {
@@ -123,7 +127,7 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!sessionCookie) return null;
 
   try {
-    const decodedClaims = await auth.verifySessionCookie(sessionCookie, true)
+    const decodedClaims = await auth.verifySessionCookie(sessionCookie, true);
 
     // Heal accounts that predate the profile document (or whose write failed).
     const userRecord = await ensureUserProfile(decodedClaims.uid, {
@@ -135,8 +139,7 @@ export async function getCurrentUser(): Promise<User | null> {
       ...userRecord.data(),
       id: userRecord.id,
     } as User;
-
-  } catch (e) {
+  } catch {
     return null;
   }
 }
