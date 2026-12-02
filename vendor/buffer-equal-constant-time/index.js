@@ -1,5 +1,5 @@
 /*jshint node:true */
-'use strict';
+"use strict";
 
 // Local drop-in replacement for buffer-equal-constant-time@1.0.1.
 //
@@ -12,7 +12,7 @@
 // This implementation keeps the same API (bufferEq, install, restore) without
 // touching SlowBuffer.
 
-var Buffer = require('buffer').Buffer;
+var Buffer = require("buffer").Buffer;
 
 module.exports = bufferEq;
 

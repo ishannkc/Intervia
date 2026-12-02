@@ -1,6 +1,6 @@
-import {initializeApp, getApp, getApps} from "firebase/app";
-import {getAuth} from 'firebase/auth'
-import { getFirestore} from 'firebase/firestore';
+import { initializeApp, getApp, getApps } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDOCea6ZKcg9cg0fPSjQDG26rw_GTWTKow",
@@ -9,11 +9,10 @@ const firebaseConfig = {
   storageBucket: "intervia-1efd6.firebasestorage.app",
   messagingSenderId: "1007688589779",
   appId: "1:1007688589779:web:e56e042334c7755c620f26",
-  measurementId: "G-LG102YNMM1"
+  measurementId: "G-LG102YNMM1",
 };
-
 
 const app = !getApps.length ? initializeApp(firebaseConfig) : getApp();
 
-export const auth  = getAuth(app);
+export const auth = getAuth(app);
 export const db = getFirestore(app);

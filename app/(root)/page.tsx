@@ -1,13 +1,15 @@
-import React from 'react';
+import React from "react";
 import { Button } from "@/components/ui/button";
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import InterviewCard from '@/components/InterviewCard';
-import { getCurrentUser } from '@/lib/actions/auth.action';
-import { getInterviewByUserId, getFeedbackByInterviewId } from "@/lib/actions/general.action";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import InterviewCard from "@/components/InterviewCard";
+import { getCurrentUser } from "@/lib/actions/auth.action";
+import {
+  getInterviewByUserId,
+  getFeedbackByInterviewId,
+} from "@/lib/actions/general.action";
 
-export const dynamic = 'force-dynamic';
-
+export const dynamic = "force-dynamic";
 
 interface Interview {
   id: string;
@@ -21,35 +23,33 @@ interface Interview {
   finalized: boolean;
 }
 
-
 const safeLength = (arr: any[] | null | undefined) => arr?.length ?? 0;
 
-interface InterviewWithFeedback extends Omit<Interview, 'createdAt'> {
+interface InterviewWithFeedback extends Omit<Interview, "createdAt"> {
   hasFeedback: boolean;
-  feedback?: any; 
+  feedback?: any;
   createdAt?: string | Date;
 }
 
 const Page = async () => {
   const user = await getCurrentUser();
-  
+
   if (!user) {
-    redirect('/sign-in');
+    redirect("/sign-in");
   }
 
-  
   const userInterviews = (await getInterviewByUserId(user.id)) as Interview[];
 
   //fetch feedback for each interview
   const interviewsWithFeedback = await Promise.all(
     (userInterviews || []).map(async (interview) => {
       if (!interview?.id) return null;
-      
+
       const feedback = await getFeedbackByInterviewId({
         interviewId: interview.id,
-        userId: user.id
+        userId: user.id,
       });
-      
+
       return {
         id: interview.id,
         role: interview.role,
@@ -61,10 +61,10 @@ const Page = async () => {
         questions: interview.questions || [],
         finalized: interview.finalized || false,
         hasFeedback: !!feedback?.finalAssessment,
-        feedback
+        feedback,
       } as InterviewWithFeedback;
-    })
-  ).then(interviews => interviews.filter(Boolean) as InterviewWithFeedback[]);
+    }),
+  ).then((interviews) => interviews.filter(Boolean) as InterviewWithFeedback[]);
 
   const hasUpcomingInterviews = safeLength(userInterviews) > 0;
 
@@ -80,7 +80,10 @@ const Page = async () => {
               Practice on real interview questions & get instant feedback
             </p>
             <div className="flex justify-center">
-              <Button asChild className="btn-primary bg-violet-600 hover:bg-violet-700">
+              <Button
+                asChild
+                className="btn-primary bg-violet-600 hover:bg-violet-700"
+              >
                 <Link href="/interview">Generate Interview</Link>
               </Button>
             </div>
@@ -93,9 +96,9 @@ const Page = async () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {hasUpcomingInterviews ? (
             interviewsWithFeedback.map((interview) => (
-              <InterviewCard 
-                key={interview.id} 
-                {...interview} 
+              <InterviewCard
+                key={interview.id}
+                {...interview}
                 userId={user.id}
                 feedback={interview.feedback}
               />

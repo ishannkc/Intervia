@@ -8,7 +8,6 @@ const monaSans = Mona_Sans({
   subsets: ["latin"],
 });
 
-
 export const metadata: Metadata = {
   title: "Intervia",
   description: "An AI-powered platform for preparing for mock interviews.",
@@ -20,14 +19,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className = "dark">
-      <body
-        className={`${monaSans.className} antialiased pattern`}
-      >
+    <html lang="en" className="dark">
+      <body className={`${monaSans.className} antialiased pattern`}>
         {children}
 
-
-        <Toaster/>
+        <Toaster />
       </body>
     </html>
   );

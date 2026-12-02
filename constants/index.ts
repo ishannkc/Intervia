@@ -1,7 +1,8 @@
 import { CreateAssistantDTO } from "@vapi-ai/web/dist/api";
 import { z } from "zod";
 
-const serverUrl = process.env.NEXT_PUBLIC_VAPI_SERVER_URL ?? "https://intervia-xi.vercel.app";
+const serverUrl =
+  process.env.NEXT_PUBLIC_VAPI_SERVER_URL ?? "https://intervia-xi.vercel.app";
 
 export const generatorAssistant: CreateAssistantDTO = {
   name: "Intervia Generator",
@@ -82,7 +83,14 @@ Rules:
                   "The candidate user id, exactly as given in the system prompt",
               },
             },
-            required: ["role", "type", "level", "techstack", "amount", "userid"],
+            required: [
+              "role",
+              "type",
+              "level",
+              "techstack",
+              "amount",
+              "userid",
+            ],
           },
         },
         server: {
@@ -160,7 +168,6 @@ End the conversation on a polite and positive note.
       },
     ],
   },
-
 };
 
 export const feedbackSchema = z.object({

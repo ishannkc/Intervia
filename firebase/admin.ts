@@ -15,13 +15,15 @@ const getAdminApp = (): App => {
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
-      "Firebase Admin credentials are missing. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY."
+      "Firebase Admin credentials are missing. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY.",
     );
   }
 
-  adminApp = getApps()[0] ?? initializeApp({
-    credential: cert({ projectId, clientEmail, privateKey }),
-  });
+  adminApp =
+    getApps()[0] ??
+    initializeApp({
+      credential: cert({ projectId, clientEmail, privateKey }),
+    });
 
   return adminApp;
 };
@@ -39,8 +41,14 @@ const getAdminAuth = (): Auth => {
 // Keep the existing db/auth API while deferring credential access until runtime use.
 export const db = new Proxy({} as Firestore, {
   get(_target, property) {
-    const value = Reflect.get(getAdminFirestore(), property, getAdminFirestore());
-    return typeof value === "function" ? value.bind(getAdminFirestore()) : value;
+    const value = Reflect.get(
+      getAdminFirestore(),
+      property,
+      getAdminFirestore(),
+    );
+    return typeof value === "function"
+      ? value.bind(getAdminFirestore())
+      : value;
   },
 });
 
