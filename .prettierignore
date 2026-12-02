@@ -6,4 +6,3 @@ node_modules
 
 *.md
 .env.local
-dist

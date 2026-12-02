@@ -41,7 +41,7 @@ jobs:
   deploy:
     name: Deploy
     needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cicd-deployment'
     runs-on: ubuntu-latest
     environment: production
     concurrency:
