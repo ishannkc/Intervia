@@ -43,9 +43,9 @@ const InterviewCard = ({
 }: InterviewCardProps) => {
   const normalizedType = /mix/gi.test(type) ? 'Mixed' : type;
   const formattedLevel = level ? formatLevelText(level) : '';
-  const formattedDate = dayjs(
-    feedback?.createdAt || createdAt || Date.now(),
-  ).format('MMM D, YYYY');
+  const formattedDate = dayjs(feedback?.createdAt || createdAt).format(
+    'MMM D, YYYY',
+  );
   const hasFeedback = !!feedback?.finalAssessment;
 
   return (

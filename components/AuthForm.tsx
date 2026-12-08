@@ -27,8 +27,9 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
   const formSchema = isSignIn ? signInSchema : signUpSchema;
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  // sign-in schema is a subset of sign-up; values use the superset shape
+  const form = useForm<z.infer<typeof signUpSchema>>({
+    resolver: zodResolver(formSchema as typeof signUpSchema),
     mode: 'onChange',
     defaultValues: {
       name: '',
@@ -70,7 +71,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
     prevErrorsRef.current = { ...errors };
   }, [errors]);
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof signUpSchema>) {
     try {
       if (type === 'sign-up') {
         const { name, email, password, confirmPassword } = values as z.infer<

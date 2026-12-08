@@ -1,0 +1,5 @@
+# ZAP baseline rule config. Unlisted rules are INFO because CI passes -i.
+10010	FAIL	(Cookie No HttpOnly Flag)
+10011	FAIL	(Cookie Without Secure Flag)
+10023	FAIL	(Information Disclosure - Debug Error Messages)
+90022	FAIL	(Application Error Disclosure)
